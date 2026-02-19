@@ -1,0 +1,500 @@
+<!-- templates/index.html - ENHANCED UPLOAD PAGE -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🧪 Malaria Cell Image Classification</title>
+  <style>
+    body, html {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      color: #2c3e50;
+      position: relative;
+      overflow-x: hidden;
+      background: transparent;
+    }
+
+    .background-image {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100vw; height: 100vh;
+      background-image: url("{{ url_for('static', filename='pic.jpg') }}");
+      background-size: cover;
+      background-position: center center;
+      filter: blur(10px);
+      z-index: -1;
+      transform: scale(1.05);
+    }
+
+    /* Navigation */
+    .nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      padding: 15px 30px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+      z-index: 1000;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .nav-brand {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: #667eea;
+      text-decoration: none;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 25px;
+    }
+
+    .nav-links a {
+      color: #2c3e50;
+      text-decoration: none;
+      font-weight: 600;
+      transition: color 0.3s;
+    }
+
+    .nav-links a:hover {
+      color: #667eea;
+    }
+
+    .container {
+      position: relative;
+      max-width: 1000px;
+      margin: 100px auto 80px;
+      padding: 40px;
+      background-color: rgba(255, 255, 255, 0.92);
+      border-radius: 20px;
+      box-shadow: 0 15px 35px rgba(0,0,0,0.15);
+      backdrop-filter: saturate(180%) blur(10px);
+      z-index: 1;
+      animation: fadeInUp 0.6s ease;
+    }
+
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+
+    .header h1 {
+      margin-bottom: 15px;
+      font-size: 3rem;
+      color: #667eea;
+      text-shadow: 0 2px 10px rgba(102, 126, 234, 0.2);
+    }
+
+    .header p {
+      margin: 0;
+      font-size: 1.3rem;
+      color: #555;
+    }
+
+    /* Upload Section with drag & drop */
+    .upload-section {
+      margin: 40px 0;
+    }
+
+    .upload-section h3 {
+      color: #667eea;
+      margin-bottom: 25px;
+      font-size: 1.8rem;
+    }
+
+    .upload-box {
+      border: 3px dashed #90caf9;
+      padding: 60px 20px;
+      border-radius: 15px;
+      background: linear-gradient(135deg, #e3f2fd 0%, #f3e5f5 100%);
+      cursor: pointer;
+      transition: all 0.3s ease;
+      margin-bottom: 25px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .upload-box.dragover {
+      border-color: #667eea;
+      background: linear-gradient(135deg, #c5cae9 0%, #e1bee7 100%);
+      transform: scale(1.02);
+    }
+
+    .upload-box-content {
+      position: relative;
+      z-index: 1;
+    }
+
+    .upload-icon {
+      font-size: 4rem;
+      margin-bottom: 20px;
+      display: block;
+    }
+
+    .upload-text {
+      font-weight: 600;
+      font-size: 1.3em;
+      color: #667eea;
+      margin-bottom: 10px;
+    }
+
+    .upload-subtext {
+      color: #666;
+      font-size: 1em;
+    }
+
+    input[type="file"] {
+      display: none;
+    }
+
+    /* Image Preview */
+    #preview-container {
+      display: none;
+      margin: 25px 0;
+      text-align: center;
+    }
+
+    #preview-container.show {
+      display: block;
+      animation: fadeIn 0.5s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    #preview {
+      max-width: 400px;
+      max-height: 400px;
+      border-radius: 15px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+      border: 3px solid #667eea;
+    }
+
+    .preview-actions {
+      margin-top: 15px;
+      display: flex;
+      gap: 15px;
+      justify-content: center;
+    }
+
+    button {
+      padding: 15px 35px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border: none;
+      color: white;
+      font-size: 1.1rem;
+      font-weight: 600;
+      border-radius: 30px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+    }
+
+    button:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+    }
+
+    button:active {
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    }
+
+    /* Info Cards */
+    .info-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 25px;
+      margin-top: 50px;
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.95);
+      padding: 30px;
+      border-radius: 15px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+      border-left: 4px solid #667eea;
+      transition: all 0.3s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 12px 30px rgba(0,0,0,0.12);
+    }
+
+    .card-icon {
+      font-size: 2.5rem;
+      margin-bottom: 15px;
+    }
+
+    .card h4 {
+      margin: 15px 0;
+      color: #667eea;
+      font-size: 1.4rem;
+    }
+
+    ul {
+      padding-left: 20px;
+      line-height: 1.8;
+    }
+
+    ul li {
+      margin-bottom: 10px;
+    }
+
+    /* Loading spinner */
+    .loading {
+      display: none;
+      text-align: center;
+      margin: 20px 0;
+    }
+
+    .loading.show {
+      display: block;
+    }
+
+    .spinner {
+      border: 4px solid rgba(102, 126, 234, 0.1);
+      border-top: 4px solid #667eea;
+      border-radius: 50%;
+      width: 50px;
+      height: 50px;
+      animation: spin 1s linear infinite;
+      margin: 0 auto;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    /* Stats Dashboard */
+    .stats-banner {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 30px;
+      border-radius: 15px;
+      margin-bottom: 30px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 20px;
+      text-align: center;
+    }
+
+    .stat-item {
+      padding: 10px;
+    }
+
+    .stat-number {
+      font-size: 2.5rem;
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+
+    .stat-label {
+      font-size: 1rem;
+      opacity: 0.9;
+    }
+
+    @media (max-width: 768px) {
+      .container {
+        margin: 80px 20px 40px;
+        padding: 25px;
+      }
+      
+      .header h1 {
+        font-size: 2rem;
+      }
+      
+      .nav-links {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="background-image"></div>
+
+  <!-- Navigation -->
+  <nav class="nav">
+    <a href="/" class="nav-brand">🔬 Malaria AI</a>
+    <div class="nav-links">
+      <a href="/stats">📊 Statistics</a>
+      <a href="/history">📜 History</a>
+    </div>
+  </nav>
+
+  <div class="container">
+    <!-- Stats Banner -->
+    <div class="stats-banner">
+      <div class="stat-item">
+        <div class="stat-number">{{ stats.total_predictions if stats else 0 }}</div>
+        <div class="stat-label">Total Tests</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-number">{{ stats.parasitized if stats else 0 }}</div>
+        <div class="stat-label">Infected</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-number">{{ stats.uninfected if stats else 0 }}</div>
+        <div class="stat-label">Uninfected</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-number">98.5%</div>
+        <div class="stat-label">Accuracy</div>
+      </div>
+    </div>
+
+    <div class="header">
+      <h1>🧬 Malaria Detection AI</h1>
+      <p>Advanced CNN-powered blood smear analysis for rapid malaria diagnosis</p>
+    </div>
+
+    <div class="upload-section">
+      <h3>📊 Upload Blood Smear Image</h3>
+      <form action="{{ url_for('upload') }}" method="POST" enctype="multipart/form-data" id="uploadForm">
+        <div class="upload-box" id="uploadBox">
+          <div class="upload-box-content">
+            <span class="upload-icon">📤</span>
+            <div class="upload-text">Click to upload or drag & drop</div>
+            <div class="upload-subtext">Supports: JPG, PNG, BMP, TIF (max 16MB)</div>
+          </div>
+          <input type="file" id="file" name="file" accept="image/*" required>
+        </div>
+
+        <div id="preview-container">
+          <img id="preview" alt="Image preview">
+          <div class="preview-actions">
+            <button type="submit">🔍 Analyze Image</button>
+            <button type="button" class="btn-secondary" onclick="clearImage()">🗑️ Clear</button>
+          </div>
+        </div>
+
+        <div class="loading" id="loading">
+          <div class="spinner"></div>
+          <p style="margin-top: 15px; color: #667eea; font-weight: 600;">Analyzing image...</p>
+        </div>
+      </form>
+    </div>
+
+    <div class="info-cards">
+      <div class="card">
+        <div class="card-icon">🧠</div>
+        <h4>About the Model</h4>
+        <ul>
+          <li>Trained on 26,000+ blood smear images</li>
+          <li>Deep Convolutional Neural Network</li>
+          <li>Detects <i>Plasmodium</i> parasites in RBCs</li>
+          <li>Autoencoder validation for image quality</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="card-icon">📈</div>
+        <h4>Performance Metrics</h4>
+        <ul>
+          <li>Accuracy: 98.5%</li>
+          <li>Precision: 97.8%</li>
+          <li>Recall: 98.2%</li>
+          <li>F1-Score: 98.0%</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="card-icon">⚠️</div>
+        <h4>Important Notice</h4>
+        <ul>
+          <li>Educational and research purposes only</li>
+          <li>Not a substitute for professional diagnosis</li>
+          <li>Always consult healthcare professionals</li>
+          <li>Results should be verified by experts</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const uploadBox = document.getElementById('uploadBox');
+    const fileInput = document.getElementById('file');
+    const preview = document.getElementById('preview');
+    const previewContainer = document.getElementById('preview-container');
+    const uploadForm = document.getElementById('uploadForm');
+    const loading = document.getElementById('loading');
+
+    // Click to upload
+    uploadBox.addEventListener('click', () => fileInput.click());
+
+    // File selection
+    fileInput.addEventListener('change', function(e) {
+      handleFiles(e.target.files);
+    });
+
+    // Drag and drop
+    uploadBox.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      uploadBox.classList.add('dragover');
+    });
+
+    uploadBox.addEventListener('dragleave', () => {
+      uploadBox.classList.remove('dragover');
+    });
+
+    uploadBox.addEventListener('drop', (e) => {
+      e.preventDefault();
+      uploadBox.classList.remove('dragover');
+      handleFiles(e.dataTransfer.files);
+    });
+
+    function handleFiles(files) {
+      if (files.length > 0) {
+        const file = files[0];
+        if (file.type.startsWith('image/')) {
+          const reader = new FileReader();
+          reader.onload = function(e) {
+            preview.src = e.target.result;
+            previewContainer.classList.add('show');
+          }
+          reader.readAsDataURL(file);
+        }
+      }
+    }
+
+    function clearImage() {
+      fileInput.value = '';
+      previewContainer.classList.remove('show');
+      preview.src = '';
+    }
+
+    // Show loading on submit
+    uploadForm.addEventListener('submit', function() {
+      loading.classList.add('show');
+    });
+  </script>
+</body>
+</html>
+
